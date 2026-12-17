@@ -17,6 +17,16 @@ class IncidentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_incident(" error vpn ", "Fallo nuevo", "media", self.items)
  
+    def test_search_title_case_insensitive_with_other_filters(self):
+        first = {"id": 1, "title": "Error VPN", "status": "abierta", "category": "red"}
+        second = {"id": 2, "title": "error vpn", "status": "cerrada", "category": "red"}
+        third = {"id": 3, "title": "VPN lenta", "status": "abierta", "category": "sistema"}
+        self.items.extend([first, second, third])
+
+        self.assertEqual(list_incidents(self.items, text="VPN"), [first, second, third])
+        self.assertEqual(list_incidents(self.items, text="vpn", category="red",
+                                        status="abierta"), [first])
+
     def test_validation(self):
         with self.assertRaises(ValueError):
             create_incident("", "x", "alta", self.items)
